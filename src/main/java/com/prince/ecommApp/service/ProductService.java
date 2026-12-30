@@ -6,10 +6,12 @@ import java.io.IOException;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.prince.ecommApp.model.Product;
+import com.prince.ecommApp.model.ProductPage;
 import com.prince.ecommApp.repository.ProductReposity;
 
 @Service
@@ -52,8 +54,34 @@ public class ProductService {
                         "Product not found with id: " + prodId));
     }
 
-     public List<Product> geProductx(){
-        return productReposity.findAll();
+     public ProductPage geProductx(String name, String brand, String category,
+                                   Boolean available, int limit, int offset){
+        Specification<Product> specification = Specification.allOf();
+
+        if (name != null && !name.isBlank()) {
+            specification = specification.and((root, query, criteriaBuilder) ->
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("name")),
+                            "%" + name.toLowerCase() + "%"));
+        }
+        if (brand != null && !brand.isBlank()) {
+            specification = specification.and((root, query, criteriaBuilder) ->
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("brand")),
+                            "%" + brand.toLowerCase() + "%"));
+        }
+        if (category != null && !category.isBlank()) {
+            specification = specification.and((root, query, criteriaBuilder) ->
+                    criteriaBuilder.like(criteriaBuilder.lower(root.get("category")),
+                            "%" + category.toLowerCase() + "%"));
+        }
+        if (available != null) {
+            specification = specification.and((root, query, criteriaBuilder) ->
+                    criteriaBuilder.equal(root.get("available"), available));
+        }
+
+        List<Product> products = productReposity.findAll(specification);
+        int fromIndex = Math.min(offset, products.size());
+        int toIndex = Math.min(fromIndex + limit, products.size());
+        return new ProductPage(products.subList(fromIndex, toIndex), products.size());
     }
 
     public void deleteProduct(UUID prodId){
