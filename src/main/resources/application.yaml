@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: myWebApp
+  datasource:
+    url: jdbc:sqlite:./ecomm.db
+    driver-class-name: org.sqlite.JDBC
+  jpa:
+    show-sql: true
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: update
+  springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
